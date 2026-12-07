@@ -42,10 +42,10 @@
     },
     frequency: {
       tabId: "measuredTabFrequency",
-      title: "주파수 스펙트럼 분석 (Hz)",
-      description: "감지된 주파수를 20Hz 구간별로 집계했습니다.",
-      ariaLabel: "측정된 주파수를 20헤르츠 단위로 집계한 막대 그래프",
-      metrics: [["감지 데이터", "176개"], ["주요 대역", "150 Hz 이하"], ["주요 대역 비율", "97.7%"], ["최고 주파수", "460 Hz"]],
+      title: "주파수 스펙트럼 분석",
+      description: "감지된 주파수를 낮은 대역부터 높은 대역까지 구간별로 집계했습니다.",
+      ariaLabel: "측정된 주파수를 낮은 대역부터 높은 대역까지 집계한 막대 그래프",
+      metrics: [["감지 데이터", "176개"], ["주요 대역", "저주파"], ["저주파 비중", "대부분"], ["고주파 성분", "일부 감지"]],
     },
   };
 
@@ -127,7 +127,6 @@
     setText("dangerCount", dangerCount);
     setText("warningCount", warningCount);
     setText("maxNoiseKpi", formatValue(loudest?.maxNoise));
-    setText("frequencyKpi", formatValue(loudest?.frequency || 0));
   }
 
   function renderGrid() {
@@ -315,11 +314,11 @@
       detailChart = new Chart(canvas, {
         type: "bar",
         data: {
-          labels: plot.frequency.map((item) => `${item.hz}Hz`),
+          labels: plot.frequency.map((_, index, all) => index === 0 ? "낮음" : index === all.length - 1 ? "높음" : ""),
           datasets: [{
             label: "감지 횟수",
             data: plot.frequency.map((item) => item.count),
-            backgroundColor: plot.frequency.map((item) => item.hz <= 140 ? "#f4a048" : "#6f9ba4"),
+            backgroundColor: "#f4a048",
             borderRadius: 5,
             borderSkipped: false,
             barPercentage: 0.72,
@@ -330,10 +329,10 @@
           maintainAspectRatio: false,
           animation: { duration: 250 },
           scales: {
-            x: { grid: { display: false }, ticks: { ...chartTick(), maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }, border: { display: false } },
+            x: { grid: { display: false }, ticks: { ...chartTick(), maxRotation: 0, autoSkip: false }, border: { display: false } },
             y: { beginAtZero: true, suggestedMax: 75, grid: chartGrid(), ticks: { ...chartTick(), stepSize: 25 }, border: { display: false }, title: { display: true, text: "감지 횟수", color: "#647a70", font: { size: 8 } } },
           },
-          plugins: { legend: { display: false }, tooltip: { backgroundColor: "#172a22", padding: 10 } },
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: "#172a22", padding: 10, callbacks: { title: () => "" } } },
         },
       });
       return;
@@ -364,7 +363,7 @@
         { label: "주의 기준 39 dB", data: values.map(() => 39), borderColor: "#e0bc34", backgroundColor: "transparent", borderWidth: 1.2, borderDash: [7, 7], pointRadius: 0, fill: false, tension: 0 },
       );
     } else {
-      datasets.push({ label: "참고 기준 0.002 g", data: values.map(() => 0.002), borderColor: "#e0bc34", backgroundColor: "transparent", borderWidth: 1.2, borderDash: [7, 7], pointRadius: 0, fill: false, tension: 0 });
+      // cloud-01: 진동 기준선은 표시하지 않음
     }
 
     detailChart = new Chart(canvas, {
@@ -408,10 +407,8 @@
     setText("letterTo", `${building}동 ${possibleImpactUnit}호 거주자`);
     setText("dispMaxDb", `${formatValue(data.maxNoise)} dB`);
     setText("dispMaxVib", `${formatValue(vibrationMg, 2)} mg`);
-    setText("dispFreq", `${formatValue(data.frequency)} Hz 이하`);
     setText("textMaxDb", formatValue(data.maxNoise));
     setText("textMaxVib", formatValue(vibrationMg, 2));
-    setText("textFreq", formatValue(data.frequency));
 
     renderDetailChart(data);
   }
@@ -486,9 +483,9 @@
     } else if (action === "reports") {
       byId("analyticsSection").scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (action === "devices") {
-      showToast("장치 관리 화면은 다음 개발 단계에서 연결됩니다.");
+      showToast("장치 관리는 준비 중인 기능입니다.");
     } else if (action === "settings") {
-      showToast("환경 설정 화면은 다음 개발 단계에서 연결됩니다.");
+      showToast("환경 설정은 준비 중인 기능입니다.");
     } else {
       byId("overview").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -522,7 +519,7 @@
 
     byId("factCheck").addEventListener("change", updateApprovalState);
     byId("targetCheck").addEventListener("change", updateApprovalState);
-    byId("saveDraft").addEventListener("click", () => showToast("검토 상태가 이 브라우저에 임시 저장됐습니다."));
+    byId("saveDraft").addEventListener("click", () => showToast("데모 화면이라 초안은 저장되지 않습니다. 저장 기능은 준비 중입니다."));
     byId("approveDraft").addEventListener("click", () => {
       const message = isDemoMode
         ? "검토 완료로 표시했습니다. 데모 모드이므로 실제 안내문은 발송되지 않았습니다."
@@ -534,6 +531,10 @@
   async function refreshReports() {
     try {
       const response = await fetch("/api/data", { headers: { Accept: "application/json" } });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       Object.assign(reports, await response.json());
       if (currentOpenUnit) {

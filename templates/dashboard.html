@@ -59,11 +59,16 @@
         <button class="nav-item" type="button" data-action="devices">
           <span class="nav-icon" aria-hidden="true">◎</span>
           <span>장치 관리</span>
+          <b class="nav-soon">준비 중</b>
         </button>
         <button class="nav-item" type="button" data-action="settings">
           <span class="nav-icon" aria-hidden="true">⚙</span>
           <span>환경 설정</span>
+          <b class="nav-soon">준비 중</b>
         </button>
+        <form method="post" action="{{ url_for('logout') }}">
+          <button class="logout-button" type="submit">로그아웃</button>
+        </form>
         <p>Harmony Bridge<br>Management Center v2.0</p>
       </div>
     </aside>
@@ -144,7 +149,7 @@
               <div class="kpi-icon violet">Hz</div>
               <div>
                 <span>주요 감지 대역</span>
-                <strong><b id="frequencyKpi">120</b> <small>Hz 이하</small></strong>
+                <strong>저주파 <small>대역</small></strong>
                 <small>저주파 충격 패턴</small>
               </div>
               <span class="trend trend-ai">AI 분석</span>
@@ -279,7 +284,7 @@
           <div class="report-kpis">
             <article><span>최고 소음</span><strong id="dispMaxDb">82 <small>dB</small></strong><i class="danger">기준 초과</i></article>
             <article><span>최고 진동</span><strong id="dispMaxVib">2.10 <small>mg</small></strong><i class="warning">동시 감지</i></article>
-            <article><span>주요 주파수</span><strong id="dispFreq">120 <small>Hz 이하</small></strong><i class="violet">저주파</i></article>
+            <article><span>주요 주파수</span><strong>저주파 <small>대역</small></strong><i class="violet">저주파</i></article>
             <article><span>반복 발생</span><strong>12 <small>회</small></strong><i class="neutral">58초간</i></article>
           </div>
 
@@ -325,7 +330,7 @@
                 <div class="score-track"><i style="width:92%"></i></div>
               </div>
               <ul class="finding-list">
-                <li><span>01</span><p><strong>저주파 집중</strong>주요 에너지가 <b id="textFreq">120</b>Hz 이하에 분포합니다.</p></li>
+                <li><span>01</span><p><strong>저주파 집중</strong>주요 에너지가 낮은 주파수 대역에 분포합니다.</p></li>
                 <li><span>02</span><p><strong>동시 발생</strong>소음과 진동의 피크 시점이 세 차례 일치합니다.</p></li>
                 <li><span>03</span><p><strong>추정 해석</strong>보행 또는 가구 이동과 유사하지만 현장 확인이 필요합니다.</p></li>
               </ul>
@@ -336,7 +341,7 @@
           <article class="panel action-review">
             <div class="action-review-head">
               <div><span class="eyebrow">HUMAN REVIEW</span><h2>안내문 검토 및 승인</h2></div>
-              <span class="draft-status">임시 저장</span>
+              <span class="draft-status">데모 초안</span>
             </div>
             <div class="letter-layout">
               <div class="letter-meta">

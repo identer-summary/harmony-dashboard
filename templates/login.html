@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#08120f">
+  <title>Harmony Bridge · 관제 센터 로그인</title>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/harmony-logo.jpeg') }}">
+  <style>
+    :root {
+      --bg: #07100d; --panel: #0e1c17; --field: #0a1511;
+      --line-strong: rgba(182, 255, 219, 0.18);
+      --text: #f1f8f4; --muted: #8fa49b; --mint: #b9f24c; --danger: #ff6f66;
+      color-scheme: dark;
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+      background: radial-gradient(circle at 58% -18%, rgba(109, 205, 129, 0.14), transparent 33rem), var(--bg);
+      color: var(--text); -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: min(420px, 100%); padding: 34px 30px; border: 1px solid var(--line-strong);
+      border-radius: 20px; background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; }
+    .brand strong { display: block; font-size: 17px; letter-spacing: 0.12em; }
+    .brand small { color: var(--mint); font-size: 12px; font-weight: 800; letter-spacing: 0.2em; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .lead { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+    input {
+      width: 100%; height: 46px; margin-bottom: 14px; padding: 0 14px; border: 1px solid var(--line-strong);
+      border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 15px;
+    }
+    input:focus { outline: 2px solid var(--mint); outline-offset: 1px; border-color: transparent; }
+    .has-error input[name="password"] { border-color: var(--danger); }
+    .message { margin: -4px 0 12px; font-size: 12px; line-height: 1.5; }
+    .message.error { color: var(--danger); }
+    .message.info { color: var(--mint); }
+    button {
+      width: 100%; height: 48px; margin-top: 6px; border: 0; border-radius: 12px;
+      background: var(--mint); color: #0b1a12; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    button:hover { background: #9fdf32; }
+    .foot { margin: 20px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .foot a { color: var(--mint); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='images/harmony-logo.jpeg') }}" alt="">
+      <div><strong>HARMONY</strong><small>BRIDGE</small></div>
+    </div>
+    <h1>관제 센터 로그인</h1>
+    <p class="lead">공동주택 층간소음 관제 시연 화면입니다.<br>안내받은 아이디와 비밀번호를 입력해 주세요.</p>
+    <form method="post" action="{{ url_for('login') }}" class="{{ 'has-error' if error else '' }}">
+      <input type="hidden" name="next" value="{{ next_path }}">
+      <label for="username">아이디</label>
+      <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ username }}" required {{ '' if username else 'autofocus' }}>
+      <label for="password">비밀번호</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required {{ 'autofocus' if username else '' }}>
+      {% if error %}<p class="message error" role="alert">{{ error }}</p>{% endif %}
+      {% if info %}<p class="message info" role="status">{{ info }}</p>{% endif %}
+      <button type="submit">로그인</button>
+    </form>
+    <p class="foot">시연을 원하시면 <a href="{{ demo_url }}" target="_blank" rel="noopener noreferrer">시연 요청하기</a></p>
+  </main>
+</body>
+</html>
