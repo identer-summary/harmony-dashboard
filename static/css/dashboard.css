@@ -1622,3 +1622,8 @@ body[data-demo-mode="false"] .demo-pill {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* cloud-01: 준비 중 표시, 로그아웃 버튼 */
+.nav-soon { margin-left: auto; padding: 3px 7px; border-radius: 999px; background: rgba(143, 164, 155, 0.14); color: var(--muted); font-size: 9px; font-weight: 800; }
+.logout-button { width: 100%; margin: 6px 0 10px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.logout-button:hover { border-color: var(--mint); color: var(--text); }
